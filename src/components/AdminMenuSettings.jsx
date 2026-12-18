@@ -428,7 +428,7 @@ export default function AdminMenuSettings({
 
               <div>
                 <label className="label" htmlFor="set-qris-note">
-                  Catatan Pembayaran Customer
+                  Catatan Pembayaran QRIS Customer
                 </label>
                 <textarea
                   id="set-qris-note"
@@ -437,6 +437,20 @@ export default function AdminMenuSettings({
                   value={settingsForm.qris_note || ''}
                   onChange={(e) =>
                     setSettingsForm({ ...settingsForm, qris_note: e.target.value })
+                  }
+                />
+              </div>
+
+              <div>
+                <label className="label" htmlFor="set-qris-img">
+                  URL Gambar QRIS
+                </label>
+                <input
+                  id="set-qris-img"
+                  className="input"
+                  value={settingsForm.qris_image_url || '/images/qris-dapyursalma.jpg'}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, qris_image_url: e.target.value })
                   }
                 />
               </div>

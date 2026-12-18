@@ -10,6 +10,7 @@ const ALLOWED_SETTING_KEYS = [
   'is_open',
   'auto_record_hpp',
   'qris_note',
+  'qris_image_url',
   'bank_info',
   'store_address',
 ];

@@ -127,7 +127,8 @@ INSERT INTO public.settings (key, value) VALUES
   ('staff_pin', '9568'),
   ('is_open', '1'),
   ('auto_record_hpp', '1'),
-  ('qris_note', 'Scan QRIS atau transfer ke rekening di bawah, lalu konfirmasi via WhatsApp 083191379568.'),
+  ('qris_note', 'Scan QRIS DAPYURSALMA di bawah ini, lalu kirim bukti pembayaran via WhatsApp 083191379568.'),
+  ('qris_image_url', '/images/qris-dapyursalma.jpg'),
   ('bank_info', 'Transfer / E-Wallet: Hubungi WhatsApp 083191379568 (dapat diubah di Pengaturan)'),
   ('store_address', 'Dapyur Salma Homemade Kitchen')
 ON CONFLICT (key) DO NOTHING;

@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Minus,
   Plus,
+  QrCode,
   Search,
   ShoppingCart,
   Trash2,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { api } from '../utils/api.js';
 import { formatRp } from '../utils/format.js';
+import QrisCard from './QrisCard.jsx';
 import ReceiptModal from './ReceiptModal.jsx';
 
 export default function KasirPos({
@@ -38,6 +40,7 @@ export default function KasirPos({
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [receiptOrder, setReceiptOrder] = useState(null);
+  const [showPosQris, setShowPosQris] = useState(false);
 
   const categories = useMemo(() => {
     const set = new Set(menus.map((m) => m.category).filter(Boolean));
@@ -472,6 +475,16 @@ export default function KasirPos({
             </div>
           </div>
 
+          {paymentMethod === 'QRIS' && (
+            <button
+              type="button"
+              className="btn btn-soft btn-sm"
+              onClick={() => setShowPosQris(true)}
+            >
+              <QrCode size={16} /> Tampilkan QRIS Customer ({formatRp(total)})
+            </button>
+          )}
+
           {paymentMethod === 'Tunai' && paymentStatus === 'lunas' && (
             <div
               style={{
@@ -585,6 +598,24 @@ export default function KasirPos({
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+      )}
+
+      {showPosQris && (
+        <div className="modal-backdrop" onClick={() => setShowPosQris(false)}>
+          <div className="modal-sheet" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ fontSize: '1.1rem', color: 'var(--maroon)' }}>Scan QRIS Pembayaran</h3>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setShowPosQris(false)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <QrisCard settings={settings} amount={total} />
           </div>
         </div>
       )}

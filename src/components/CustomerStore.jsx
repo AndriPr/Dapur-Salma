@@ -23,6 +23,7 @@ import {
   formatDateTime,
   formatRp,
 } from '../utils/format.js';
+import QrisCard from './QrisCard.jsx';
 
 export default function CustomerStore({
   menus,
@@ -690,7 +691,10 @@ export default function CustomerStore({
                     </button>
                   ))}
                 </div>
-                {(paymentMethod === 'QRIS' || paymentMethod === 'Transfer') && (
+                {paymentMethod === 'QRIS' && (
+                  <QrisCard settings={settings} amount={cartStats.total} compact />
+                )}
+                {paymentMethod === 'Transfer' && (
                   <div
                     style={{
                       marginTop: 8,
@@ -701,7 +705,7 @@ export default function CustomerStore({
                       color: '#7c3f02',
                     }}
                   >
-                    <div>{settings.qris_note}</div>
+                    <div>Silakan transfer ke rekening di bawah, lalu konfirmasi via WhatsApp {settings.whatsapp || '083191379568'}.</div>
                     {settings.bank_info && (
                       <div style={{ fontWeight: 700, marginTop: 4 }}>{settings.bank_info}</div>
                     )}
@@ -853,6 +857,12 @@ export default function CustomerStore({
                     <span>{formatRp(trackedOrder.total)}</span>
                   </div>
                 </div>
+
+                {trackedOrder.payment_method === 'QRIS' &&
+                  trackedOrder.payment_status !== 'lunas' &&
+                  trackedOrder.order_status !== 'dibatalkan' && (
+                    <QrisCard settings={settings} amount={trackedOrder.total} compact />
+                  )}
 
                 <div
                   style={{

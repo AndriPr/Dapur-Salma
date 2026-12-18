@@ -5,6 +5,7 @@ const STATIC_ASSETS = [
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/images/logo.jpg',
+  '/images/qris-dapyursalma.jpg',
   '/images/menu-cireng.jpg',
   '/images/menu-pismbung.jpg',
   '/images/menu-kimbab.jpg',
