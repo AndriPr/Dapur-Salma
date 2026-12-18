@@ -1,10 +1,25 @@
 import React, { useState } from 'react';
-import { Download, Maximize2, X } from 'lucide-react';
-import { formatRp } from '../utils/format.js';
+import { Download, ExternalLink, Maximize2, MessageCircle, X } from 'lucide-react';
+import { buildWhatsAppChatUrl, formatRp } from '../utils/format.js';
 
-export default function QrisCard({ settings, amount, compact = false }) {
+export default function QrisCard({
+  settings,
+  amount,
+  waUrl,
+  compact = false,
+  showWaButton = true,
+}) {
   const [zoomed, setZoomed] = useState(false);
   const qrisSrc = settings?.qris_image_url || '/images/qris-dapyursalma.jpg';
+  const waNumber = settings?.whatsapp || '083191379568';
+  const targetWaUrl =
+    waUrl ||
+    buildWhatsAppChatUrl(
+      waNumber,
+      `Halo dapyur.salma! Saya sudah melakukan pembayaran QRIS${
+        amount > 0 ? ` sebesar ${formatRp(amount)}` : ''
+      }. Berikut bukti pembayarannya:`
+    );
 
   return (
     <>
@@ -25,7 +40,7 @@ export default function QrisCard({ settings, amount, compact = false }) {
       >
         <div style={{ fontSize: '0.8rem', fontWeight: 700 }}>
           {settings?.qris_note ||
-            'Scan QRIS DAPYURSALMA di bawah ini, lalu kirim bukti pembayaran via WhatsApp.'}
+            `Scan QRIS DAPYURSALMA di bawah ini, lalu kirim bukti pembayaran via WhatsApp ${waNumber}.`}
         </div>
 
         {amount > 0 && (
@@ -76,6 +91,19 @@ export default function QrisCard({ settings, amount, compact = false }) {
             <Download size={14} /> Simpan QRIS
           </a>
         </div>
+
+        {showWaButton && (
+          <a
+            href={targetWaUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-green btn-sm"
+            style={{ textDecoration: 'none', width: '100%' }}
+          >
+            <MessageCircle size={15} /> Kirim Rekap & Bukti via WhatsApp ({waNumber})
+            <ExternalLink size={13} />
+          </a>
+        )}
       </div>
 
       {zoomed && (
@@ -105,7 +133,7 @@ export default function QrisCard({ settings, amount, compact = false }) {
               alt="QRIS DAPYURSALMA Full"
               style={{ width: '100%', maxWidth: 360, borderRadius: 14, border: '1px solid var(--border)' }}
             />
-            <div style={{ marginTop: 12 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
               <a
                 href={qrisSrc}
                 download="QRIS-DAPYURSALMA.jpg"
@@ -114,6 +142,17 @@ export default function QrisCard({ settings, amount, compact = false }) {
               >
                 <Download size={16} /> Download Gambar QRIS
               </a>
+              {showWaButton && (
+                <a
+                  href={targetWaUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-green"
+                  style={{ textDecoration: 'none', width: '100%' }}
+                >
+                  <MessageCircle size={16} /> Kirim Bukti ke WhatsApp {waNumber}
+                </a>
+              )}
             </div>
           </div>
         </div>

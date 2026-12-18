@@ -179,7 +179,7 @@ export default function FinancePanel({ staffPin, refreshSignal, onNotify }) {
 
       {/* Period Filters */}
       <div className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div className="chip-row">
+        <div className="chip-wrap">
           {[
             { id: 'hari', label: 'Hari Ini' },
             { id: '7hari', label: '7 Hari' },
@@ -197,7 +197,7 @@ export default function FinancePanel({ staffPin, refreshSignal, onNotify }) {
           ))}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        <div className="form-grid-2">
           <div>
             <label className="label" htmlFor="fin-from">
               Dari Tanggal
@@ -292,7 +292,7 @@ export default function FinancePanel({ staffPin, refreshSignal, onNotify }) {
         >
           <h3 style={{ fontSize: '1.08rem' }}>Catat Pengeluaran / Pemasukan Manual</h3>
 
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="chip-wrap">
             <button
               type="button"
               className={`chip ${entryType === 'pengeluaran' ? 'active' : ''}`}
@@ -309,7 +309,7 @@ export default function FinancePanel({ staffPin, refreshSignal, onNotify }) {
             </button>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div className="form-grid-2">
             <div>
               <label className="label" htmlFor="fin-cat">
                 Kategori
@@ -346,7 +346,7 @@ export default function FinancePanel({ staffPin, refreshSignal, onNotify }) {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div className="form-grid-2">
             <div>
               <label className="label" htmlFor="fin-method">
                 Metode
@@ -517,7 +517,7 @@ export default function FinancePanel({ staffPin, refreshSignal, onNotify }) {
           }}
         >
           <h3 style={{ fontSize: '1.08rem' }}>Buku Kas & Riwayat Transaksi</h3>
-          <div style={{ display: 'flex', gap: 6 }}>
+          <div className="chip-wrap">
             {[
               { id: 'semua', label: 'Semua' },
               { id: 'pemasukan', label: 'Pemasukan' },

@@ -19,6 +19,7 @@ import { api } from '../utils/api.js';
 import {
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
+  buildWhatsAppDraftUrl,
   buildWhatsAppOrderUrl,
   formatDateTime,
   formatRp,
@@ -48,6 +49,7 @@ export default function CustomerStore({
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('QRIS');
   const [orderNotes, setOrderNotes] = useState('');
+  const [autoOpenWa, setAutoOpenWa] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
   // Tracking
@@ -193,6 +195,10 @@ export default function CustomerStore({
       setShowCheckout(false);
       setShowTrackModal(true);
       onNotify(`Pesanan #${res.order.order_code} berhasil dibuat!`);
+      if (autoOpenWa) {
+        const waUrl = buildWhatsAppOrderUrl(settings.whatsapp, res.order);
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      }
     } catch (err) {
       onNotify(err.message);
     } finally {
@@ -217,6 +223,31 @@ export default function CustomerStore({
   }
 
   const igHandleClean = (settings.store_handle || '@dapyursalma').replace(/^@/, '');
+
+  const draftWaUrl = useMemo(
+    () =>
+      buildWhatsAppDraftUrl(settings.whatsapp, {
+        customerName,
+        customerPhone,
+        fulfillmentType,
+        deliveryAddress,
+        paymentMethod,
+        notes: orderNotes,
+        cart,
+        total: cartStats.total,
+      }),
+    [
+      settings.whatsapp,
+      customerName,
+      customerPhone,
+      fulfillmentType,
+      deliveryAddress,
+      paymentMethod,
+      orderNotes,
+      cart,
+      cartStats.total,
+    ]
+  );
 
   return (
     <div className="container">
@@ -692,7 +723,12 @@ export default function CustomerStore({
                   ))}
                 </div>
                 {paymentMethod === 'QRIS' && (
-                  <QrisCard settings={settings} amount={cartStats.total} compact />
+                  <QrisCard
+                    settings={settings}
+                    amount={cartStats.total}
+                    waUrl={draftWaUrl}
+                    compact
+                  />
                 )}
                 {paymentMethod === 'Transfer' && (
                   <div
@@ -703,12 +739,25 @@ export default function CustomerStore({
                       background: 'var(--amber-soft)',
                       fontSize: '0.78rem',
                       color: '#7c3f02',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 8,
                     }}
                   >
                     <div>Silakan transfer ke rekening di bawah, lalu konfirmasi via WhatsApp {settings.whatsapp || '083191379568'}.</div>
                     {settings.bank_info && (
-                      <div style={{ fontWeight: 700, marginTop: 4 }}>{settings.bank_info}</div>
+                      <div style={{ fontWeight: 700 }}>{settings.bank_info}</div>
                     )}
+                    <a
+                      href={draftWaUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-green btn-sm"
+                      style={{ textDecoration: 'none' }}
+                    >
+                      <MessageCircle size={15} /> Kirim Rekap & Bukti via WhatsApp ({settings.whatsapp || '083191379568'})
+                      <ExternalLink size={13} />
+                    </a>
                   </div>
                 )}
               </div>
@@ -726,6 +775,28 @@ export default function CustomerStore({
                 />
               </div>
 
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  color: 'var(--ink)',
+                  cursor: 'pointer',
+                  padding: '8px 10px',
+                  borderRadius: 10,
+                  background: 'var(--green-soft)',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={autoOpenWa}
+                  onChange={(e) => setAutoOpenWa(e.target.checked)}
+                />
+                Otomatis buka chat WhatsApp dengan rekapan pesanan setelah klik Buat Pesanan
+              </label>
+
               <div
                 style={{
                   display: 'flex',
@@ -742,7 +813,11 @@ export default function CustomerStore({
                   </div>
                 </div>
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? 'Mengirim...' : 'Buat Pesanan'}
+                  {submitting
+                    ? 'Mengirim...'
+                    : autoOpenWa
+                      ? 'Buat Pesanan & Chat WA'
+                      : 'Buat Pesanan'}
                 </button>
               </div>
             </form>
@@ -861,7 +936,13 @@ export default function CustomerStore({
                 {trackedOrder.payment_method === 'QRIS' &&
                   trackedOrder.payment_status !== 'lunas' &&
                   trackedOrder.order_status !== 'dibatalkan' && (
-                    <QrisCard settings={settings} amount={trackedOrder.total} compact />
+                    <QrisCard
+                      settings={settings}
+                      amount={trackedOrder.total}
+                      waUrl={buildWhatsAppOrderUrl(settings.whatsapp, trackedOrder)}
+                      compact
+                      showWaButton={false}
+                    />
                   )}
 
                 <div

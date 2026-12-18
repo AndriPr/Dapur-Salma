@@ -9,6 +9,10 @@
   },
   "rewrites": [
     {
+      "source": "/wa",
+      "destination": "/api/index"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/index"
     },

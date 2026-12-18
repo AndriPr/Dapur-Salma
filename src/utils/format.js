@@ -58,6 +58,52 @@ export function normalizeWaPhone(raw) {
   return digits;
 }
 
+export function buildWhatsAppChatUrl(storeWa, text) {
+  const phone = normalizeWaPhone(storeWa || '083191379568');
+  const msg = text || 'Halo dapyur.salma! Saya ingin pesan camilan.';
+  return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+}
+
+export function buildWhatsAppDraftUrl(
+  storeWa,
+  {
+    customerName,
+    customerPhone,
+    fulfillmentType,
+    deliveryAddress,
+    paymentMethod,
+    notes,
+    cart,
+    total,
+  }
+) {
+  const phone = normalizeWaPhone(storeWa || '083191379568');
+  const fulfillmentMap = {
+    ambil: 'Ambil Sendiri',
+    antar: 'Diantar (COD/Kurir)',
+    tempat: 'Makan di Tempat',
+  };
+  const lines = ['Halo *dapyur.salma*! Berikut rekapan pesanan saya:'];
+  if (customerName) lines.push(`Nama: ${customerName}`);
+  if (customerPhone) lines.push(`No. WA: ${customerPhone}`);
+  lines.push(`Metode: ${fulfillmentMap[fulfillmentType] || fulfillmentType}`);
+  if (fulfillmentType === 'antar' && deliveryAddress) {
+    lines.push(`Alamat: ${deliveryAddress}`);
+  }
+  lines.push('', '*Detail Pesanan:*');
+  for (const it of cart || []) {
+    const varTxt = it.variant ? ` (${it.variant})` : '';
+    const noteTxt = it.item_note ? ` [${it.item_note}]` : '';
+    lines.push(`• ${it.qty}x ${it.name}${varTxt}${noteTxt} = ${formatRp(it.price * it.qty)}`);
+  }
+  lines.push('', `*Total Bayar: ${formatRp(total)}*`, `Pembayaran: ${paymentMethod}`);
+  if (notes) lines.push(`Catatan: ${notes}`);
+  if (paymentMethod === 'QRIS' || paymentMethod === 'Transfer') {
+    lines.push('', '_(Saya lampirkan bukti pembayarannya di chat ini ya Kak)_');
+  }
+  return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 export function buildWhatsAppOrderUrl(storeWa, order) {
   const phone = normalizeWaPhone(storeWa || '083191379568');
   const fulfillmentMap = {

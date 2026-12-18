@@ -408,6 +408,21 @@ app.get(
   })
 );
 
+// Short wa.link-style redirect (/wa) -> WhatsApp toko
+app.get(
+  '/wa',
+  asyncHandler(async (req, res) => {
+    const settings = await getPublicSettings();
+    let digits = String(settings.whatsapp || '083191379568').replace(/\D/g, '');
+    if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+    else if (digits.startsWith('8')) digits = '62' + digits;
+    const text = String(
+      req.query.text || 'Halo dapyur.salma! Saya ingin pesan camilan.'
+    );
+    res.redirect(302, `https://wa.me/${digits}?text=${encodeURIComponent(text)}`);
+  })
+);
+
 // Static assets (images, manifest, sw)
 if (fs.existsSync(PUBLIC_DIR)) {
   app.use(express.static(PUBLIC_DIR));
