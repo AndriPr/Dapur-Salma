@@ -45,7 +45,7 @@ function asyncHandler(fn) {
 
 async function getStaffPin() {
   const settings = await getAllSettings();
-  return settings.staff_pin || '1234';
+  return settings.staff_pin || '9568';
 }
 
 async function isValidPin(req) {
@@ -401,6 +401,7 @@ app.get(
     res.json({
       driver: getDriverName(),
       public_url: publicUrl,
+      admin_url: `${publicUrl}/admin`,
       lan_urls: ips.map((ip) => `http://${ip}:${port}`),
       qr_data_url: qrDataUrl,
     });
@@ -446,8 +447,7 @@ if (!process.env.VERCEL && !process.env.DISABLE_LISTEN) {
       if (!health.schema_ready) {
         console.log(`PERHATIAN: Tabel Supabase belum dibuat! Jalankan supabase/schema.sql di SQL Editor.`);
       } else {
-        const pin = await getStaffPin();
-        console.log(`Database siap! PIN Kasir: ${pin}`);
+        console.log(`Database siap! Portal Kasir/Admin: /admin`);
       }
     } catch (err) {
       console.log(`Status DB: ${err.message}`);

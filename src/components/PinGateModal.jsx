@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Lock, X } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { api } from '../utils/api.js';
 
-export default function PinGateModal({ onClose, onUnlocked }) {
+export default function PinGateModal({ onUnlocked, onBackToStore }) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
@@ -16,47 +16,45 @@ export default function PinGateModal({ onClose, onUnlocked }) {
       await api.verifyPin(pin.trim());
       onUnlocked(pin.trim());
     } catch (err) {
-      setError(err.message || 'PIN salah');
+      setError(err.message || 'Password / PIN salah');
     } finally {
       setChecking(false);
     }
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-sheet" style={{ maxWidth: 380 }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 10,
-                background: 'var(--maroon-soft)',
-                color: 'var(--maroon)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Lock size={18} />
-            </div>
-            <div>
-              <h3 style={{ fontSize: '1.08rem' }}>Masuk Mode Kasir & Owner</h3>
-              <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
-                Khusus pengelola dapyur.salma
-              </div>
+    <div className="container" style={{ maxWidth: 420, paddingTop: 28 }}>
+      <div className="card" style={{ padding: 24 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 12,
+              background: 'var(--maroon-soft)',
+              color: 'var(--maroon)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Lock size={20} />
+          </div>
+          <div>
+            <h2 style={{ fontSize: '1.2rem', color: 'var(--maroon)' }}>Login Admin & Kasir</h2>
+            <div style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>
+              Portal pengelola dapyur.salma
             </div>
           </div>
-          <button type="button" className="btn btn-outline btn-sm" onClick={onClose}>
-            <X size={16} />
-          </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <form
+          onSubmit={handleSubmit}
+          style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 12 }}
+        >
           <div>
             <label className="label" htmlFor="staff-pin-input">
-              Masukkan PIN Kasir
+              Masukkan Password / PIN Kasir
             </label>
             <input
               id="staff-pin-input"
@@ -64,7 +62,7 @@ export default function PinGateModal({ onClose, onUnlocked }) {
               inputMode="numeric"
               autoFocus
               className="input"
-              style={{ fontSize: '1.2rem', letterSpacing: '0.3em', textAlign: 'center' }}
+              style={{ fontSize: '1.25rem', letterSpacing: '0.35em', textAlign: 'center' }}
               placeholder="••••"
               value={pin}
               onChange={(e) => setPin(e.target.value)}
@@ -75,22 +73,19 @@ export default function PinGateModal({ onClose, onUnlocked }) {
             <div style={{ color: 'var(--red)', fontSize: '0.82rem', fontWeight: 700 }}>{error}</div>
           )}
 
-          <div
-            style={{
-              fontSize: '0.76rem',
-              color: 'var(--muted)',
-              background: 'var(--cream)',
-              padding: '8px 10px',
-              borderRadius: 10,
-              border: '1px solid var(--border)',
-            }}
-          >
-            PIN awal default: <strong>1234</strong> (dapat diganti kapan saja di tab <em>Kelola</em>).
-          </div>
-
           <button type="submit" className="btn btn-primary" disabled={checking}>
-            {checking ? 'Memeriksa...' : 'Buka Kasir & Keuangan'}
+            {checking ? 'Memeriksa...' : 'Masuk Kasir & Keuangan'}
           </button>
+
+          {onBackToStore && (
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={onBackToStore}
+            >
+              <ArrowLeft size={15} /> Kembali ke Halaman Order Customer
+            </button>
+          )}
         </form>
       </div>
     </div>

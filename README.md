@@ -14,7 +14,9 @@ npm install
 npm run build
 npm start
 ```
-Lalu buka `http://localhost:3000` (PIN Mode Kasir awal: **`1234`**).
+Lalu buka:
+- Halaman Customer Order: `http://localhost:3000/`
+- Portal Admin & Kasir: `http://localhost:3000/admin` (password awal dapat diubah di tab **Kelola**).
 
 ## 3. Deploy Online Gratis di Vercel (Untuk Link Bio Instagram)
 Project ini sudah dilengkapi [api/index.js](api/index.js) dan [vercel.json](vercel.json):

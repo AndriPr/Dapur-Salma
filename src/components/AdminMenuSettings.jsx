@@ -301,19 +301,35 @@ export default function AdminMenuSettings({
                     border: '1px solid var(--border)',
                   }}
                 />
-                <div style={{ width: '100%', display: 'flex', gap: 8 }}>
-                  <input
-                    className="input"
-                    readOnly
-                    value={shareInfo.public_url || ''}
-                  />
-                  <button
-                    type="button"
-                    className="btn btn-soft btn-sm"
-                    onClick={() => copyLink(shareInfo.public_url)}
-                  >
-                    <Copy size={15} /> Salin
-                  </button>
+                <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div>
+                    <span className="label">Link Order Customer (Bio Instagram)</span>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <input className="input" readOnly value={shareInfo.public_url || ''} />
+                      <button
+                        type="button"
+                        className="btn btn-soft btn-sm"
+                        onClick={() => copyLink(shareInfo.public_url)}
+                      >
+                        <Copy size={15} /> Salin
+                      </button>
+                    </div>
+                  </div>
+                  {shareInfo.admin_url && (
+                    <div>
+                      <span className="label">Link Portal Admin & Kasir (Khusus Owner)</span>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <input className="input" readOnly value={shareInfo.admin_url} />
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => copyLink(shareInfo.admin_url)}
+                        >
+                          <Copy size={15} /> Salin
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

@@ -16,7 +16,7 @@ const server = await new Promise((resolve) => {
 });
 const { port } = server.address();
 const BASE = `http://127.0.0.1:${port}`;
-const PIN = '1234';
+const PIN = '9568';
 
 async function apiFetch(p, opts = {}) {
   const res = await fetch(`${BASE}${p}`, {
@@ -38,9 +38,19 @@ try {
   assert.equal(boot.data.settings.staff_pin, undefined);
   assert.equal(boot.data.settings.whatsapp, '083191379568');
 
-  // 2. Staff endpoints reject missing/wrong PIN
+  // 2. Staff endpoints reject missing/wrong PIN and accept 9568
   const unauth = await apiFetch('/api/orders');
   assert.equal(unauth.status, 401);
+  const oldPin = await apiFetch('/api/auth/verify', {
+    method: 'POST',
+    body: JSON.stringify({ pin: '1234' }),
+  });
+  assert.equal(oldPin.status, 401);
+  const validPin = await apiFetch('/api/auth/verify', {
+    method: 'POST',
+    body: JSON.stringify({ pin: PIN }),
+  });
+  assert.equal(validPin.status, 200);
 
   // 3. Customer places an order -> saved as belum_bayar, baru, does NOT hit finance yet
   const cireng = boot.data.menus.find((m) => m.slug === 'cireng-ayam-suwir-kemangi');

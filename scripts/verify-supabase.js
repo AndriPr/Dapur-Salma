@@ -28,7 +28,22 @@ try {
     assert.equal(bootRes.status, 200);
     assert.equal(boot.driver, 'supabase');
     assert.ok(Array.isArray(boot.menus) && boot.menus.length >= 4);
-    console.log(`Supabase Schema Ready! Menus loaded: ${boot.menus.length}`);
+
+    const badPin = await fetch(`${BASE}/api/auth/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: '1234' }),
+    });
+    assert.equal(badPin.status, 401);
+
+    const goodPin = await fetch(`${BASE}/api/auth/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: '9568' }),
+    });
+    assert.equal(goodPin.status, 200);
+
+    console.log(`Supabase Schema Ready! Menus loaded: ${boot.menus.length}, PIN 9568 verified.`);
     await new Promise((resolve) => server.close(resolve));
   }
 } catch (err) {

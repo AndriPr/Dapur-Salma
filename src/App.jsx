@@ -6,7 +6,6 @@ import {
   Copy,
   Database,
   ExternalLink,
-  Lock,
   LogOut,
   RefreshCw,
   Settings,
@@ -45,8 +44,13 @@ function playOrderChime() {
   }
 }
 
+function isAdminPath() {
+  return window.location.pathname.startsWith('/admin');
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState('order');
+  const [adminMode, setAdminMode] = useState(() => isAdminPath());
+  const [activeTab, setActiveTab] = useState('kasir');
   const [menus, setMenus] = useState([]);
   const [settings, setSettings] = useState({});
   const [dbDriver, setDbDriver] = useState('');
@@ -58,8 +62,6 @@ export default function App() {
   const seenOrderIds = useRef(new Set());
 
   const [staffPin, setStaffPin] = useState(() => sessionStorage.getItem('dapyur_staff_pin') || '');
-  const [showPinModal, setShowPinModal] = useState(false);
-  const [pendingTab, setPendingTab] = useState(null);
   const [financeRefresh, setFinanceRefresh] = useState(0);
   const [installPrompt, setInstallPrompt] = useState(null);
 
@@ -67,6 +69,14 @@ export default function App() {
     setToast(msg);
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(''), 3400);
+  }, []);
+
+  useEffect(() => {
+    function handlePopState() {
+      setAdminMode(isAdminPath());
+    }
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const loadBootstrap = useCallback(async () => {
@@ -94,7 +104,7 @@ export default function App() {
 
   const loadOrders = useCallback(
     async ({ notifyNew = false } = {}) => {
-      if (!staffPin) return;
+      if (!staffPin || !adminMode) return;
       try {
         const data = await api.getOrders({ limit: 150 }, staffPin);
         const list = data.orders || [];
@@ -115,11 +125,10 @@ export default function App() {
         if (err.status === 401) {
           sessionStorage.removeItem('dapyur_staff_pin');
           setStaffPin('');
-          setActiveTab('order');
         }
       }
     },
-    [staffPin, notify]
+    [staffPin, adminMode, notify]
   );
 
   useEffect(() => {
@@ -127,10 +136,10 @@ export default function App() {
   }, [loadBootstrap]);
 
   useEffect(() => {
-    if (staffPin) {
+    if (adminMode && staffPin) {
       loadOrders({ notifyNew: false });
     }
-  }, [staffPin, loadOrders]);
+  }, [adminMode, staffPin, loadOrders]);
 
   useEffect(() => {
     function handleBeforeInstall(e) {
@@ -141,9 +150,9 @@ export default function App() {
     return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
   }, []);
 
-  // Staff real-time sync: SSE (Node/VPS) + lightweight polling fallback (Vercel serverless)
+  // Staff real-time sync only when inside unlocked /admin portal
   useEffect(() => {
-    if (!staffPin) return;
+    if (!adminMode || !staffPin) return;
 
     const es = new EventSource(`/api/events?pin=${encodeURIComponent(staffPin)}`);
     es.addEventListener('order_created', () => {
@@ -174,7 +183,7 @@ export default function App() {
       es.close();
       clearInterval(pollTimer);
     };
-  }, [staffPin, loadOrders, loadBootstrap]);
+  }, [adminMode, staffPin, loadOrders, loadBootstrap]);
 
   const activeQueueCount = useMemo(
     () => orders.filter((o) => ['baru', 'diproses', 'siap'].includes(o.order_status)).length,
@@ -191,26 +200,11 @@ export default function App() {
     }
   }
 
-  function handleSelectTab(tabId) {
-    if (tabId === 'order') {
-      setActiveTab('order');
-      return;
-    }
-    if (!staffPin) {
-      setPendingTab(tabId);
-      setShowPinModal(true);
-      return;
-    }
-    setActiveTab(tabId);
-  }
-
   function handleUnlocked(pin) {
     sessionStorage.setItem('dapyur_staff_pin', pin);
     setStaffPin(pin);
-    setShowPinModal(false);
-    setActiveTab(pendingTab || 'kasir');
-    setPendingTab(null);
-    notify('Mode Kasir & Keuangan aktif');
+    setActiveTab('kasir');
+    notify('Selamat datang di Kasir & Admin dapyur.salma');
   }
 
   function handleLockStaff() {
@@ -218,17 +212,24 @@ export default function App() {
     setStaffPin('');
     setOrders([]);
     seenOrderIds.current = new Set();
-    setActiveTab('order');
-    notify('Kembali ke tampilan Customer');
+    notify('Sesi admin dikunci');
+  }
+
+  function navigateToCustomerStore() {
+    window.history.pushState({}, '', '/');
+    setAdminMode(false);
+    document.title = 'dapyur.salma — Order Camilan & Sistem Kasir';
   }
 
   const staffTabs = [
-    { id: 'order', label: 'Order', icon: Store },
     { id: 'kasir', label: 'Kasir', icon: Calculator },
     { id: 'antrean', label: 'Antrean', icon: ClipboardList, badge: activeQueueCount },
     { id: 'keuangan', label: 'Keuangan', icon: Wallet },
     { id: 'kelola', label: 'Kelola', icon: Settings },
+    { id: 'order', label: 'Toko', icon: Store },
   ];
+
+  const isUnlockedAdmin = adminMode && Boolean(staffPin);
 
   return (
     <div className="app-shell">
@@ -236,8 +237,8 @@ export default function App() {
         <div className="topbar-inner">
           <div
             className="brand-lockup"
-            style={{ cursor: 'pointer' }}
-            onClick={() => setActiveTab('order')}
+            style={{ cursor: isUnlockedAdmin ? 'pointer' : 'default' }}
+            onClick={() => isUnlockedAdmin && setActiveTab('kasir')}
           >
             <img src="/images/logo.jpg" alt="dapyur.salma" className="brand-avatar" />
             <div style={{ minWidth: 0 }}>
@@ -248,45 +249,35 @@ export default function App() {
             </div>
           </div>
 
-          {!schemaSetup && (
-            staffPin ? (
-              <>
-                <nav className="desktop-nav" aria-label="Navigasi Utama">
-                  {staffTabs.map((t) => {
-                    const Icon = t.icon;
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        className={`nav-pill ${activeTab === t.id ? 'active' : ''}`}
-                        onClick={() => handleSelectTab(t.id)}
-                      >
-                        <Icon size={16} />
-                        <span>{t.label}</span>
-                        {t.badge > 0 && <span className="nav-badge">{t.badge}</span>}
-                      </button>
-                    );
-                  })}
-                </nav>
+          {!schemaSetup && isUnlockedAdmin && (
+            <>
+              <nav className="desktop-nav" aria-label="Navigasi Admin & Kasir">
+                {staffTabs.map((t) => {
+                  const Icon = t.icon;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`nav-pill ${activeTab === t.id ? 'active' : ''}`}
+                      onClick={() => setActiveTab(t.id)}
+                    >
+                      <Icon size={16} />
+                      <span>{t.label}</span>
+                      {t.badge > 0 && <span className="nav-badge">{t.badge}</span>}
+                    </button>
+                  );
+                })}
+              </nav>
 
-                <button
-                  type="button"
-                  className="btn btn-outline btn-sm"
-                  onClick={handleLockStaff}
-                  title="Kunci Mode Kasir"
-                >
-                  <LogOut size={15} /> Kunci
-                </button>
-              </>
-            ) : (
               <button
                 type="button"
-                className="btn btn-soft btn-sm"
-                onClick={() => handleSelectTab('kasir')}
+                className="btn btn-outline btn-sm"
+                onClick={handleLockStaff}
+                title="Kunci Portal Admin"
               >
-                <Lock size={15} /> Mode Kasir
+                <LogOut size={15} /> Kunci
               </button>
-            )
+            </>
           )}
         </div>
       </header>
@@ -374,19 +365,22 @@ export default function App() {
               </div>
             </div>
           </div>
+        ) : !adminMode ? (
+          <CustomerStore
+            menus={menus}
+            settings={settings}
+            canInstallPwa={Boolean(installPrompt)}
+            onInstallPwa={triggerInstallPwa}
+            onNotify={notify}
+          />
+        ) : !staffPin ? (
+          <PinGateModal
+            onUnlocked={handleUnlocked}
+            onBackToStore={navigateToCustomerStore}
+          />
         ) : (
           <>
-            {activeTab === 'order' && (
-              <CustomerStore
-                menus={menus}
-                settings={settings}
-                canInstallPwa={Boolean(installPrompt)}
-                onInstallPwa={triggerInstallPwa}
-                onNotify={notify}
-              />
-            )}
-
-            {activeTab === 'kasir' && staffPin && (
+            {activeTab === 'kasir' && (
               <KasirPos
                 menus={menus}
                 settings={settings}
@@ -400,7 +394,7 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'antrean' && staffPin && (
+            {activeTab === 'antrean' && (
               <OrderQueue
                 orders={orders}
                 settings={settings}
@@ -414,7 +408,7 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'keuangan' && staffPin && (
+            {activeTab === 'keuangan' && (
               <FinancePanel
                 staffPin={staffPin}
                 refreshSignal={financeRefresh}
@@ -422,7 +416,7 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'kelola' && staffPin && (
+            {activeTab === 'kelola' && (
               <AdminMenuSettings
                 staffPin={staffPin}
                 dbDriver={dbDriver}
@@ -435,12 +429,22 @@ export default function App() {
                 onNotify={notify}
               />
             )}
+
+            {activeTab === 'order' && (
+              <CustomerStore
+                menus={menus}
+                settings={settings}
+                canInstallPwa={Boolean(installPrompt)}
+                onInstallPwa={triggerInstallPwa}
+                onNotify={notify}
+              />
+            )}
           </>
         )}
       </main>
 
-      {staffPin && !schemaSetup && (
-        <nav className="bottom-nav" aria-label="Navigasi HP">
+      {isUnlockedAdmin && !schemaSetup && (
+        <nav className="bottom-nav" aria-label="Navigasi HP Admin">
           {staffTabs.map((t) => {
             const Icon = t.icon;
             return (
@@ -448,7 +452,7 @@ export default function App() {
                 key={t.id}
                 type="button"
                 className={`bottom-nav-btn ${activeTab === t.id ? 'active' : ''}`}
-                onClick={() => handleSelectTab(t.id)}
+                onClick={() => setActiveTab(t.id)}
               >
                 <Icon size={20} />
                 <span>{t.label}</span>
@@ -457,16 +461,6 @@ export default function App() {
             );
           })}
         </nav>
-      )}
-
-      {showPinModal && (
-        <PinGateModal
-          onClose={() => {
-            setShowPinModal(false);
-            setPendingTab(null);
-          }}
-          onUnlocked={handleUnlocked}
-        />
       )}
 
       {toast && (

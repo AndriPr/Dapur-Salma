@@ -124,7 +124,7 @@ INSERT INTO public.settings (key, value) VALUES
   ('store_handle', '@dapyursalma'),
   ('tagline', 'Pasangan Sempurna untuk Camilan Anda'),
   ('whatsapp', '083191379568'),
-  ('staff_pin', '1234'),
+  ('staff_pin', '9568'),
   ('is_open', '1'),
   ('auto_record_hpp', '1'),
   ('qris_note', 'Scan QRIS atau transfer ke rekening di bawah, lalu konfirmasi via WhatsApp 083191379568.'),
